@@ -1,0 +1,223 @@
+{
+  "settings": {
+    "system": "rag",
+    "when": "2026-10-24T20:18:06",
+    "runs_per_question": 10,
+    "k": 8,
+    "chunk_max_tokens": 200,
+    "llm_model": "claude-haiku-4-5-20251001",
+    "prompt_fingerprint": "4379ffe6"
+  },
+  "rows": [
+    {
+      "case": "q3",
+      "run": 1,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "Counting the PWM-capable pins from the table in source [1]:\n\nD2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, D46\n\nThe Arduino Mega 2560 has **15 PWM-capable pins**. [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 2.03,
+      "input_tokens": 2094,
+      "output_tokens": 87
+    },
+    {
+      "case": "q3",
+      "run": 2,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46 [1].\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.92,
+      "input_tokens": 2094,
+      "output_tokens": 83
+    },
+    {
+      "case": "q3",
+      "run": 3,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46 [1].\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.91,
+      "input_tokens": 2094,
+      "output_tokens": 83
+    },
+    {
+      "case": "q3",
+      "run": 4,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46.\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.92,
+      "input_tokens": 2094,
+      "output_tokens": 80
+    },
+    {
+      "case": "q3",
+      "run": 5,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "Looking at the complete pin table in source [1], the PWM-capable pins are:\n\nD2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, D46\n\nThe Arduino Mega 2560 has **15 PWM-capable pins**. [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 2.06,
+      "input_tokens": 2094,
+      "output_tokens": 90
+    },
+    {
+      "case": "q3",
+      "run": 6,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46 [1].\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.35,
+      "input_tokens": 2094,
+      "output_tokens": 83
+    },
+    {
+      "case": "q3",
+      "run": 7,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46.\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.3,
+      "input_tokens": 2094,
+      "output_tokens": 80
+    },
+    {
+      "case": "q3",
+      "run": 8,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, D46 [1].\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.37,
+      "input_tokens": 2094,
+      "output_tokens": 82
+    },
+    {
+      "case": "q3",
+      "run": 9,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "PWM-capable pins on the Arduino Mega 2560: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, D46.\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.2,
+      "input_tokens": 2094,
+      "output_tokens": 76
+    },
+    {
+      "case": "q3",
+      "run": 10,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "Looking at the complete pin table in source [1], the PWM-capable pins are:\n\nD2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, D46\n\nThe Arduino Mega 2560 has **15 PWM-capable pins**. [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.51,
+      "input_tokens": 2094,
+      "output_tokens": 90
+    }
+  ]
+}

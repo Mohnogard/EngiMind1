@@ -1,0 +1,428 @@
+{
+  "settings": {
+    "system": "rag",
+    "when": "2026-10-24T20:21:16",
+    "runs_per_question": 3,
+    "k": 8,
+    "chunk_max_tokens": 200,
+    "llm_model": "claude-haiku-4-5-20251001",
+    "prompt_fingerprint": "4379ffe6"
+  },
+  "rows": [
+    {
+      "case": "q1",
+      "run": 1,
+      "question": "What is the operating temperature range of the Arduino Mega 2560?",
+      "answer": "The operating temperature range of the Arduino Mega 2560 is -40°C to 85°C [1].",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 6,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.15,
+      "input_tokens": 1652,
+      "output_tokens": 29
+    },
+    {
+      "case": "q1",
+      "run": 2,
+      "question": "What is the operating temperature range of the Arduino Mega 2560?",
+      "answer": "The operating temperature range of the Arduino Mega 2560 is -40 °C to 85 °C [1][2].",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 6,
+          "row": null
+        },
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 18,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.24,
+      "input_tokens": 1652,
+      "output_tokens": 33
+    },
+    {
+      "case": "q1",
+      "run": 3,
+      "question": "What is the operating temperature range of the Arduino Mega 2560?",
+      "answer": "The operating temperature range of the Arduino Mega 2560 Rev3 is -40 °C to 85 °C [1].",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 6,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.28,
+      "input_tokens": 1652,
+      "output_tokens": 34
+    },
+    {
+      "case": "q2",
+      "run": 1,
+      "question": "What is the output voltage of the Arduino Mega 2560?",
+      "answer": "Not enough information in the provided documents.",
+      "found": false,
+      "citations": [],
+      "answer_ok": false,
+      "citation_ok": false,
+      "abstention_ok": false,
+      "spec_ok": false,
+      "seconds": 1.08,
+      "input_tokens": 2751,
+      "output_tokens": 10
+    },
+    {
+      "case": "q2",
+      "run": 2,
+      "question": "What is the output voltage of the Arduino Mega 2560?",
+      "answer": "Not enough information in the provided documents.",
+      "found": false,
+      "citations": [],
+      "answer_ok": false,
+      "citation_ok": false,
+      "abstention_ok": false,
+      "spec_ok": false,
+      "seconds": 1.09,
+      "input_tokens": 2751,
+      "output_tokens": 10
+    },
+    {
+      "case": "q2",
+      "run": 3,
+      "question": "What is the output voltage of the Arduino Mega 2560?",
+      "answer": "Not enough information in the provided documents.",
+      "found": false,
+      "citations": [],
+      "answer_ok": false,
+      "citation_ok": false,
+      "abstention_ok": false,
+      "spec_ok": false,
+      "seconds": 0.72,
+      "input_tokens": 2751,
+      "output_tokens": 10
+    },
+    {
+      "case": "q3",
+      "run": 1,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46. [1]\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.37,
+      "input_tokens": 2094,
+      "output_tokens": 83
+    },
+    {
+      "case": "q3",
+      "run": 2,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46 [1].\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.33,
+      "input_tokens": 2094,
+      "output_tokens": 83
+    },
+    {
+      "case": "q3",
+      "run": 3,
+      "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+      "answer": "The PWM-capable pins on the Arduino Mega 2560 are: D2, D3, D4, D5, D6, D7, D8, D9, D10, D11, D12, D13, D44, D45, and D46.\n\nTotal: 15 PWM-capable pins [1]",
+      "found": true,
+      "citations": [
+        {
+          "document": "ArduinoMegaPinReference.csv",
+          "page": null,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.27,
+      "input_tokens": 2094,
+      "output_tokens": 80
+    },
+    {
+      "case": "q4",
+      "run": 1,
+      "question": "How many digital I/O pins does the Arduino Mega 2560 have?",
+      "answer": "The Arduino Mega 2560 has 54 digital input/output pins. [3]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.0,
+      "input_tokens": 2564,
+      "output_tokens": 24
+    },
+    {
+      "case": "q4",
+      "run": 2,
+      "question": "How many digital I/O pins does the Arduino Mega 2560 have?",
+      "answer": "The Arduino Mega 2560 has 54 digital input/output pins. [3]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 0.93,
+      "input_tokens": 2564,
+      "output_tokens": 24
+    },
+    {
+      "case": "q4",
+      "run": 3,
+      "question": "How many digital I/O pins does the Arduino Mega 2560 have?",
+      "answer": "The Arduino Mega 2560 has 54 digital input/output pins. [3]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 0.91,
+      "input_tokens": 2564,
+      "output_tokens": 24
+    },
+    {
+      "case": "q5",
+      "run": 1,
+      "question": "How many analog input pins does the Arduino Mega 2560 have?",
+      "answer": "The Arduino Mega 2560 has 16 analog inputs. [3]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 0.86,
+      "input_tokens": 2756,
+      "output_tokens": 21
+    },
+    {
+      "case": "q5",
+      "run": 2,
+      "question": "How many analog input pins does the Arduino Mega 2560 have?",
+      "answer": "The Arduino Mega 2560 has 16 analog inputs. [3]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 0.81,
+      "input_tokens": 2756,
+      "output_tokens": 21
+    },
+    {
+      "case": "q5",
+      "run": 3,
+      "question": "How many analog input pins does the Arduino Mega 2560 have?",
+      "answer": "The Arduino Mega 2560 has 16 analog inputs [3].",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 0.83,
+      "input_tokens": 2756,
+      "output_tokens": 20
+    },
+    {
+      "case": "q6",
+      "run": 1,
+      "question": "What microcontroller does the Arduino Mega 2560 use?",
+      "answer": "The Arduino Mega 2560 uses the ATmega2560 microcontroller, which operates at a frequency of 16 MHz. [4]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 0.98,
+      "input_tokens": 2976,
+      "output_tokens": 37
+    },
+    {
+      "case": "q6",
+      "run": 2,
+      "question": "What microcontroller does the Arduino Mega 2560 use?",
+      "answer": "The Arduino Mega 2560 Rev3 uses the ATmega2560 microcontroller, which operates at a frequency of 16 MHz. [4][5]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        },
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 8,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.15,
+      "input_tokens": 2976,
+      "output_tokens": 42
+    },
+    {
+      "case": "q6",
+      "run": 3,
+      "question": "What microcontroller does the Arduino Mega 2560 use?",
+      "answer": "The Arduino Mega 2560 Rev3 uses the ATmega2560 microcontroller, which operates at a frequency of 16 MHz. [4]",
+      "found": true,
+      "citations": [
+        {
+          "document": "A000067-datasheet.pdf",
+          "page": 1,
+          "row": null
+        }
+      ],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.04,
+      "input_tokens": 2976,
+      "output_tokens": 40
+    },
+    {
+      "case": "q7",
+      "run": 1,
+      "question": "How does pin 17 of the Arduino Mega compare to pin 17 of the Arduino Nano?",
+      "answer": "Not enough information in the provided documents.",
+      "found": false,
+      "citations": [],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.17,
+      "input_tokens": 2866,
+      "output_tokens": 51
+    },
+    {
+      "case": "q7",
+      "run": 2,
+      "question": "How does pin 17 of the Arduino Mega compare to pin 17 of the Arduino Nano?",
+      "answer": "Not enough information in the provided documents.",
+      "found": false,
+      "citations": [],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.04,
+      "input_tokens": 2866,
+      "output_tokens": 44
+    },
+    {
+      "case": "q7",
+      "run": 3,
+      "question": "How does pin 17 of the Arduino Mega compare to pin 17 of the Arduino Nano?",
+      "answer": "Not enough information in the provided documents.",
+      "found": false,
+      "citations": [],
+      "answer_ok": true,
+      "citation_ok": true,
+      "abstention_ok": true,
+      "spec_ok": true,
+      "seconds": 1.06,
+      "input_tokens": 2866,
+      "output_tokens": 44
+    }
+  ]
+}

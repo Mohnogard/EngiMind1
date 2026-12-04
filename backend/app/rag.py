@@ -1,22 +1,23 @@
-from app.retrieval import search
-from app.retrieval import TESTS
 import asyncio
+import re
+
 from anthropic import AsyncAnthropic
+
 from app.config import settings
+from app.retrieval import search, TESTS
 
 client = AsyncAnthropic(api_key=settings.anthropic_api_key)
 
-TEST = [
-    ("What is the operating temperature range of the Arduino Mega 2560?", ("A000067-datasheet.pdf", {6}))
-]
-
+NO_ANSWER = "Not enough information in the provided documents."
 
 SYSTEM_PROMPT = """
 You answer questions about engineering documents, using only the numbered sources provided.
+State only what the sources say.
+Answer exactly what was asked. Counting or listing items that a source shows is fine. Do not add extra totals, estimates or comparisons that the question did not ask for.
+When you count items, first list the items you are counting, then state the total.
 After every fact, cite the source number in brackets, like [1] for source 1.
-If the sources don't contain the answer, reply with exactly "NOT_ENOUGH_INFORMATION", do not rephrase it, and do not reply
-with anything else only the single word NOT_ENOUGH_INFORMATION. No explanation, no punctuation.. 
-Don't guess when answering questions, use the sources provided only, and don't use outside knowledge.
+If the sources don't contain the answer, reply with only the single word NOT_ENOUGH_INFORMATION. No explanation, no punctuation.
+Don't guess, and don't use outside knowledge.
 Keep answers short and precise, with units (V, °C, MHz, etc).
 """
 
@@ -44,66 +45,17 @@ def format_context(results: list[dict]) -> str:
     return "\n\n".join(stickers)
 
 
-
-async def answer(question: str, k: int = 8) -> dict:
-    results = await search(question, k)
-    context = format_context(results)
-    response = await client.messages.create(
-        model=settings.anthropic_model,
-        max_tokens=500,
-        system=SYSTEM_PROMPT,
-        messages=[
-            {"role": "user", "content": build_user_message(question, context)}
-        ],
-    )
-    text = response.content[0].text.strip()
-    if is_abstention(text):
-        return {"answer": "Not enough information in the provided documents.",
-                "found": False, "citations": []}
-    return {"answer": text, "found": True, "citations": extract_citations(text, results)}
-
-
-
-
-
-async def main():
-    from app.database import engine
-
-    for question, expected in TESTS:
-        out = await answer(question)
-        print("\nQ:", question)
-        print("A:", out["answer"])
-        for c in out["citations"]:
-            place = f"page {c['page']}" if c["page"] is not None else (f"row {c['row']}" if c["row"] is not None else "whole table")
-            print(f"   - {c['document']}, {place}")
-        print("   expected from:", expected)
-    await engine.dispose()
-
-# async def main():
-#     from app.database import engine
-
-#     for question, expected in TESTS:
-#         out = await answer(question)
-#         print("\nQ:", question)
-#         print("A:", out["answer"])
-#         print("   expected from:", expected)
-#         print("citations: ", extract_citations(out["answer"],))
-#     await engine.dispose()
-
-
-
-import re
-
-
 def is_abstention(text: str) -> bool:
-    """True if Claude's reply starts with the magic phrase, even if it keeps talking afterwards."""
+    """True if Claude's reply starts with the magic word, even if it keeps talking afterwards."""
     return text.strip().startswith("NOT_ENOUGH_INFORMATION")
 
 
 def extract_citations(text: str, results: list[dict]) -> list[dict]:
     """
     Turn the [1], [3] markers in Claude's answer into real citations.
-    Sticker number n belongs to results[n - 1].
+    Sticker number n belongs to results[n - 1]. Claude never types a document name: we look it up.
+    Each citation keeps its sticker number ("ref", so the page can link [n] in the answer to its source)
+    and the passage itself ("text", so the page can show it).
     """
     numbers = re.findall(r"\[(\d+)\]", text)      # e.g. ['3', '3', '4']  (strings!)
 
@@ -118,15 +70,54 @@ def extract_citations(text: str, results: list[dict]) -> list[dict]:
         seen.add(number)
 
         r = results[number - 1]                   # sticker 1 is index 0
-        citations.append({"document": r["document"], "page": r["page"], "row": r["row"]})
+        citations.append({"document": r["document"], "page": r["page"], "row": r["row"],
+                          "ref": number, "text": r["text"]})
     return citations
 
-"""
-Format of TESTS: [((str: question), (str: document, {dict}))] so list of tuples
-go through the answers, add the page number of the answers
-"""
+
+async def answer(question: str, k: int = 8, documents: list[str] | None = None) -> dict:
+    """
+    The whole RAG step: search -> numbered sources -> Claude -> citations.
+    `documents` limits the search to those documents (None = search everything).
+    """
+    results = await search(question, k, documents)
+    if not results:                               # empty library, or the chosen documents don't exist
+        return {"answer": NO_ANSWER, "found": False, "citations": [],
+                "usage": {"input_tokens": 0, "output_tokens": 0}}
+
+    context = format_context(results)
+    response = await client.messages.create(
+        model=settings.anthropic_model,
+        max_tokens=500,
+        system=SYSTEM_PROMPT,
+        messages=[
+            {"role": "user", "content": build_user_message(question, context)}
+        ],
+    )
+    text = response.content[0].text.strip()
+    usage = {
+        "input_tokens": response.usage.input_tokens,
+        "output_tokens": response.usage.output_tokens,
+    }
+    if is_abstention(text):
+        return {"answer": NO_ANSWER, "found": False, "citations": [], "usage": usage}
+    return {"answer": text, "found": True, "citations": extract_citations(text, results), "usage": usage}
+
+
+async def main():
+    # Ask the 7 spec questions once and print the answers (a quick manual check; the real test is eval/run_eval.py).
+    from app.database import engine
+
+    for question, expected in TESTS:
+        out = await answer(question)
+        print("\nQ:", question)
+        print("A:", out["answer"])
+        for c in out["citations"]:
+            place = f"page {c['page']}" if c["page"] is not None else (f"row {c['row']}" if c["row"] is not None else "whole table")
+            print(f"   - {c['document']}, {place}")
+        print("   expected from:", expected)
+    await engine.dispose()
+
 
 if __name__ == "__main__":
-
     asyncio.run(main())
-

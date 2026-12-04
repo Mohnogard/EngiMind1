@@ -1,29 +1,45 @@
 from app.extractor import PDFSourceExtractor
 from pathlib import Path
+from collections import Counter
 import csv
 import re
 
 MAX_TOKENS = 200   # safely below the model's 256 limit
 
-"""
-Recieves a text box, which is the text from the entire page, splitline splits the page into lines and seperates each line by "\n" as an item,
- not as a giant string with "\n"s. The page number is also passed once, so this function goes through the split page's text box, 
- and starts combining the string items if they don't exceed the chunk size into giant strings with "\n" inside of them, then whenever
- the giant string's size exceeds the chunk size, it stores that string as a list entry string, then starts the next string.
- In the end, it returns a list of strings, which are the page's text, split by "\n"s and chunks 
-"""
-def split_lines(text: str, count_tokens, max_tokens: int = MAX_TOKENS) -> list[str]:
-    """Group whole lines into pieces of at most max_tokens tokens."""
+# A page-number footer STARTS the line, e.g. "11 / 34 Arduino ..." or "Page 3 of 10".
+# (Anchoring it to the start matters: "1907/2006" or a date inside a normal sentence is real content.)
+FOOTER_PATTERN = re.compile(r"^\s*(page\s+)?\d+\s*(/|of)\s*\d+(?!\.?\d)", re.IGNORECASE)
+
+
+def find_repeated_lines(pages: list[dict]) -> set[str]:
+    """
+    Running headers, like the product name printed at the top of every page, carry no information
+    and only add noise to the search. A line that appears on at least half of the pages (and on at
+    least 4 of them) is treated as a running header. This works for any document, not just one datasheet.
+    """
+    seen = Counter()
+    for content in pages:
+        lines_on_this_page = {line.strip() for line in content["text"].splitlines() if line.strip()}
+        for line in lines_on_this_page:      # a set, so a line counts once per page
+            seen[line] += 1
+    needed = max(4, len(pages) / 2)
+    return {line for line, count in seen.items() if count >= needed}
+
+
+def split_lines(text: str, count_tokens, max_tokens: int = MAX_TOKENS, skip_lines=frozenset()) -> list[str]:
+    """
+    Group whole lines of one page into pieces of at most max_tokens tokens.
+    Footers and running headers are dropped. Lines are never cut in half.
+    """
     pieces = []
     current = ""
-    footer_pattern = re.compile(r"\d+\s*/\s*\d+")
-    title = "Arduino® Mega 2560 Rev3"
     for line in text.splitlines():
-        if not line.strip():
+        stripped = line.strip()
+        if not stripped:
             continue
-        if footer_pattern.search(line):
+        if FOOTER_PATTERN.match(line):
             continue
-        if title in line:
+        if stripped in skip_lines:
             continue
         candidate = current + "\n" + line if current else line
         if current and count_tokens(candidate) > max_tokens:
@@ -35,21 +51,27 @@ def split_lines(text: str, count_tokens, max_tokens: int = MAX_TOKENS) -> list[s
         pieces.append(current)
     return pieces
 
-""" 
-Receives entire pages, with page numbers. 
-Goes through each page; "content" represents a page with all its dictionary keys. its 'text' key contains the entire page's text.
-It passes the page's text into split lines, which returns a list of strings, which are the lines that have been split
-"""
+
+def is_mostly_chinese(text: str, threshold: float = 0.05) -> bool:
+    chinese = sum(1 for ch in text if "一" <= ch <= "鿿")
+    return chinese / max(len(text), 1) > threshold
+
+
 def chunk_pdf_pages(pages: list[dict], document: str, count_tokens, max_tokens: int = MAX_TOKENS) -> list[dict]:
-    def mostly_chinese(text, threshold=0.2):
-        chinese = sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff")
-        return chinese / max(len(text), 1) > threshold
+    """
+    Cut every page into chunks of at most max_tokens tokens, keeping the page number for citations.
+    The embedding model only understands English, so translated (Chinese) pages are skipped, but only
+    when most of the document is NOT Chinese. A document that is entirely Chinese is kept as it is.
+    """
+    skip_lines = find_repeated_lines(pages)
+    chinese_flags = [is_mostly_chinese(content["text"]) for content in pages]
+    skip_chinese = sum(chinese_flags) <= len(pages) / 2
 
     chunks = []
-    for content in pages:
-        if mostly_chinese(content["text"], threshold=0.05):
+    for content, is_chinese in zip(pages, chinese_flags):
+        if is_chinese and skip_chinese:
             continue
-        for piece in split_lines(content["text"], count_tokens, max_tokens):
+        for piece in split_lines(content["text"], count_tokens, max_tokens, skip_lines):
             chunks.append({
                 "document": document,
                 "page": content["page"],
@@ -57,7 +79,6 @@ def chunk_pdf_pages(pages: list[dict], document: str, count_tokens, max_tokens: 
                 "text": piece
             })
     return chunks
-
 
 
 """
@@ -91,53 +112,15 @@ def chunk_csv_rows(csv_path, document:str, description: str = "") -> list[dict]:
     return(finalResult)
 
 
-
-def chunk_pdf_pages_whole(pages: list[dict], document: str) -> list[dict]:
-    chunks = []
-    for content in pages:
-        if not content["text"].strip(): 
-            continue
-        chunk = {}
-        chunk["document"]=document
-        chunk["page"]=content["page"]
-        chunk["row"]=None
-        chunk["text"]=content["text"]
-        chunks.append(chunk)
-    return chunks
-
-
 if __name__ == "__main__":
+    # Quick look at how the sample datasheet gets cut (loads the embedding model, so it takes a moment).
+    from app.embeddings import count_tokens
 
-    PROJECT_ROOT = Path(__file__).resolve().parents[2]   # llm.py → app → backend → engiMind
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]   # chunking.py -> app -> backend -> engiMind
     PDF_PATH = PROJECT_ROOT / "documents" / "sample" / "A000067-datasheet.pdf"
 
-    # --- Usage Example ---
-
-    extractor = PDFSourceExtractor(PDF_PATH)
-    extracted_pages = extractor.extract_text_by_page()
-
-
-
-    """Rows chunked"""
-    # csv_chunks = chunk_csv_rows("../documents/sample/ArduinoMegaPinReference.csv", "ArduinoMegaPinReference.csv")
-    # print(csv_chunks[1])
-    # print(len(csv_chunks))                              # expect 55
-    # print(csv_chunks[0]["text"])                        # one readable line
-    # print(type(csv_chunks[-1]["text"]), csv_chunks[-1]["text"].count("\n"))   # <class 'str'> 53
-    # print(len(csv_chunks[-1]["text"]))                  # whole-table length
-
-
-
-    """Pages chunked"""
-    # chunks = chunk_pdf_pages_whole(extracted_pages, "A000067-datasheet.pdf")  
-    # print(len(chunks))                                                        # expect 34
-    # lengths = [len(c["text"]) for c in chunks]
-    # print("chunks:", "shortest:", min(lengths), "| longest:", max(lengths))   # shortest text: 114 characters | longest text:2667 characters
-    # print(chunks[0])                                                          # page 1's dictionary
-
-    """Sub-Pages chunked"""
-    # chunks = chunk_pdf_pages(extracted_pages, "A000067-datasheet.pdf", count_tokens)
-    # print(len(chunks))#, "chunks | max tokens:", max(counts))
-    # print(chunks[0])
-
-
+    pages = PDFSourceExtractor(PDF_PATH).extract_text_by_page()
+    chunks = chunk_pdf_pages(pages, "A000067-datasheet.pdf", count_tokens)
+    print("running headers dropped:", find_repeated_lines(pages))
+    print("chunks:", len(chunks), "| longest:", max(count_tokens(c["text"]) for c in chunks), "tokens")
+    print(chunks[0])

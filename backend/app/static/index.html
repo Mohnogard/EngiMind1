@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EngiMind</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230b5d4b'/%3E%3Crect x='3' y='3' width='4' height='4' fill='%23e2b93b'/%3E%3Crect x='9' y='3' width='4' height='4' fill='%23e2b93b'/%3E%3Crect x='3' y='9' width='4' height='4' fill='%23e2b93b'/%3E%3Crect x='9' y='9' width='4' height='4' fill='%23e2b93b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #12201c;
+    --muted: #53635e;
+    --paper: #eef2f0;
+    --panel: #ffffff;
+    --line: #cfd9d5;
+    --board: #0b5d4b;
+    --board-dark: #08463a;
+    --pad: #e2b93b;
+    --pad-ink: #2a2100;
+    --err: #b3261e;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--paper); }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    color: var(--ink);
+    line-height: 1.5;
+    /* faint drafting-paper grid */
+    background-image:
+      linear-gradient(to right, rgba(11, 93, 75, .045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11, 93, 75, .045) 1px, transparent 1px);
+    background-size: 28px 28px;
+    min-height: 100vh;
+  }
+  :focus-visible { outline: 2px solid var(--board); outline-offset: 2px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+
+  /* ---------- header ---------- */
+  .top { max-width: 1120px; margin: 0 auto; padding: 28px 24px 8px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand h1 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
+  .pins { display: grid; grid-template-columns: repeat(4, 7px); gap: 4px; }
+  .pins i { width: 7px; height: 7px; background: var(--pad); border-radius: 1px; display: block; }
+  .pins i:nth-child(n+5) { background: var(--board); }
+  .tagline { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+
+  /* ---------- layout ---------- */
+  .layout {
+    max-width: 1120px; margin: 0 auto; padding: 16px 24px 64px;
+    display: grid; grid-template-columns: minmax(270px, 350px) minmax(0, 1fr); gap: 40px; align-items: start;
+  }
+  @media (max-width: 800px) { .layout { grid-template-columns: 1fr; gap: 28px; } }
+  h2 { font-size: 1rem; margin: 0 0 4px; }
+  .hint { color: var(--muted); font-size: .88rem; margin: 0 0 12px; }
+
+  /* ---------- library ---------- */
+  .docs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .doc { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .doc input { margin-top: 5px; accent-color: var(--board); width: 16px; height: 16px; }
+  .doc label { cursor: pointer; min-width: 0; }
+  .doc .name { display: block; font-weight: 600; font-size: .93rem; overflow-wrap: anywhere; }
+  .doc .meta { display: block; color: var(--muted); font-size: .85rem; }
+  .tag { display: inline-block; margin-left: 8px; padding: 0 6px; border: 1px solid var(--line); border-radius: 3px; font-size: .75rem; font-weight: 400; color: var(--muted); background: var(--panel); }
+  .link { background: none; border: 0; padding: 2px 0; color: var(--muted); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+  .link:hover { color: var(--err); }
+  .link.confirm { color: var(--err); font-weight: 600; }
+  .empty { padding: 14px 0; color: var(--muted); }
+
+  .drop {
+    margin-top: 16px; padding: 18px 14px; text-align: center;
+    border: 2px dashed var(--line); border-radius: 6px; background: rgba(255,255,255,.6);
+    transition: border-color .15s, background .15s;
+  }
+  .drop.over { border-color: var(--board); background: #e3f1ec; }
+  .drop p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+  .btn {
+    border: 1px solid var(--board); background: var(--board); color: #fff; border-radius: 5px;
+    padding: 8px 16px; font-weight: 600;
+  }
+  .btn:hover:not(:disabled) { background: var(--board-dark); }
+  .btn.quiet { background: var(--panel); color: var(--board); }
+  .btn.quiet:hover:not(:disabled) { background: #e3f1ec; }
+  .restore { margin-top: 12px; }
+  #status { min-height: 1.4em; margin: 12px 0 0; font-size: .9rem; color: var(--muted); }
+  #status.error { color: var(--err); font-weight: 600; }
+
+  /* ---------- asking ---------- */
+  textarea {
+    width: 100%; min-height: 96px; resize: vertical; padding: 12px 14px;
+    font: inherit; color: inherit; background: var(--panel);
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+  textarea:focus-visible { outline-offset: 0; border-color: var(--board); }
+  .ask-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+  .ask-note { color: var(--muted); font-size: .88rem; }
+  .try { margin-top: 14px; color: var(--muted); font-size: .9rem; }
+  .try button {
+    display: block; margin-top: 6px; padding: 3px 0; background: none; border: 0; text-align: left;
+    color: var(--board); text-decoration: underline; text-underline-offset: 3px;
+  }
+  .try button:hover { color: var(--board-dark); }
+
+  /* ---------- answers ---------- */
+  #results { margin-top: 32px; }
+  .batch { margin-bottom: 36px; }
+  .qa { padding: 4px 0 4px 18px; border-left: 4px solid var(--board); margin-bottom: 26px; }
+  .qa.none { border-left: 4px dashed #8a9a95; }
+  .qa.bad { border-left-color: var(--err); }
+  .q { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+  .q .secs { color: var(--muted); font-weight: 400; font-size: .85rem; white-space: nowrap; }
+  .a { margin: 6px 0 0; font-size: 1.05rem; max-width: 70ch; white-space: pre-wrap; }
+  .qa.none .a { color: var(--muted); }
+  .qa.bad .a { color: var(--err); }
+  .qa.wait .a { color: var(--muted); animation: breathe 1.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .45; } }
+  @media (prefers-reduced-motion: reduce) { .qa.wait .a { animation: none; } }
+
+  /* citation markers look like the gold test pads on a circuit board */
+  .pad {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.35em; height: 1.35em; padding: 0 3px; margin: 0 2px;
+    background: var(--pad); color: var(--pad-ink); border: 0; border-radius: 3px;
+    font: 700 .78rem/1 var(--mono); vertical-align: 1px;
+  }
+  .pad:hover { background: #f0cd5b; }
+
+  .sources { margin-top: 12px; display: grid; gap: 8px; max-width: 78ch; }
+  details.src { border: 1px solid var(--line); border-radius: 5px; background: var(--panel); }
+  details.src summary { cursor: pointer; padding: 7px 12px; display: flex; gap: 10px; align-items: center; list-style: none; }
+  details.src summary::-webkit-details-marker { display: none; }
+  details.src summary::after { content: "show"; margin-left: auto; color: var(--muted); font-size: .8rem; }
+  details.src[open] summary::after { content: "hide"; }
+  .src .where { font-weight: 600; word-break: break-word; }
+  .src .place { color: var(--muted); font-size: .88rem; white-space: nowrap; }
+  .src pre {
+    margin: 0; padding: 10px 14px 12px; max-height: 240px; overflow: auto; border-top: 1px solid var(--line);
+    font: .82rem/1.5 var(--mono); white-space: pre-wrap; background: #fafcfb;
+  }
+  details.src.flash { box-shadow: 0 0 0 3px var(--pad); }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="pins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>EngiMind</h1>
+  </div>
+  <p class="tagline">Ask questions about your engineering documents. Every answer points to the page or row it came from, and says so when the documents don't have the answer.</p>
+</header>
+
+<div class="layout">
+  <aside>
+    <h2>Documents</h2>
+    <p class="hint">Questions are answered from the checked documents only.</p>
+    <ul id="docs" class="docs"></ul>
+
+    <div id="drop" class="drop">
+      <p>Drop PDF or CSV files here (up to 10 MB each)</p>
+      <button type="button" class="btn quiet" id="pick">Upload files</button>
+      <input type="file" id="file" accept=".pdf,.csv,application/pdf,text/csv" multiple hidden>
+    </div>
+    <button type="button" class="btn quiet restore" id="restore">Restore sample documents</button>
+    <p id="status" role="status" aria-live="polite"></p>
+  </aside>
+
+  <main>
+    <form id="form">
+      <label for="questions"><h2>Your questions</h2></label>
+      <p class="hint">One question per line, up to 20 at a time. Ctrl+Enter to ask.</p>
+      <textarea id="questions" placeholder="What is the operating temperature range?"></textarea>
+      <div class="ask-row">
+        <button type="submit" class="btn" id="ask">Ask</button>
+        <span class="ask-note" id="ask-note"></span>
+      </div>
+      <div class="try" id="try" hidden>
+        With the sample documents you can try:
+        <button type="button">What is the operating temperature range of the Arduino Mega 2560?</button>
+        <button type="button">How many PWM-capable pins does the Arduino Mega 2560 have?</button>
+        <button type="button">Which power rails does the Arduino Mega 2560 provide on its pin headers?</button>
+        <button type="button">How does pin 17 of the Arduino Mega compare to pin 17 of the Arduino Nano?</button>
+      </div>
+    </form>
+    <section id="results" aria-live="polite"></section>
+  </main>
+</div>
+
+<script>
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const state = { docs: [], unchecked: new Set(), busy: false, batches: 0 };
+
+/* ---------- talking to the server ---------- */
+
+async function api(path, options) {
+  let res;
+  try {
+    res = await fetch(path, options);
+  } catch (e) {
+    throw new Error("Can't reach the server. Is it running?");
+  }
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* no JSON body */ }
+  if (!res.ok) {
+    const detail = body && typeof body.detail === "string" ? body.detail : "The server returned an error (" + res.status + ").";
+    throw new Error(detail);
+  }
+  return body;
+}
+
+function setStatus(message, isError) {
+  const el = $("status");
+  el.textContent = message || "";
+  el.className = isError ? "error" : "";
+}
+
+/* ---------- the library ---------- */
+
+async function loadDocs() {
+  try {
+    state.docs = (await api("/documents")).documents;
+  } catch (e) {
+    setStatus(e.message, true);
+    state.docs = [];
+  }
+  renderDocs();
+}
+
+function describe(d) {
+  if (d.kind === "csv") return d.rows + " rows";
+  return d.pages + (d.pages === 1 ? " page" : " pages");
+}
+
+function renderDocs() {
+  const list = $("docs");
+  list.textContent = "";
+  if (state.docs.length === 0) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "No documents yet. Upload a PDF or CSV, or restore the samples.";
+    list.append(li);
+  }
+  state.docs.forEach((d, i) => {
+    const li = document.createElement("li");
+    li.className = "doc";
+
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.id = "doc-" + i;
+    box.checked = !state.unchecked.has(d.name);
+    box.addEventListener("change", () => {
+      if (box.checked) state.unchecked.delete(d.name); else state.unchecked.add(d.name);
+      updateAsk();
+    });
+
+    const label = document.createElement("label");
+    label.htmlFor = box.id;
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = d.name;
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = describe(d);
+    if (d.is_sample) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = "sample";
+      meta.append(tag);
+    }
+    label.append(name, meta);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "link";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => removeDoc(d.name, remove));
+
+    li.append(box, label, remove);
+    list.append(li);
+  });
+  $("try").hidden = !state.docs.some((d) => d.is_sample);
+  updateAsk();
+}
+
+function removeDoc(name, button) {
+  // two clicks: the first one asks "Remove?", the second one does it
+  if (!button.classList.contains("confirm")) {
+    button.classList.add("confirm");
+    button.textContent = "Remove?";
+    setTimeout(() => { button.classList.remove("confirm"); button.textContent = "Remove"; }, 3000);
+    return;
+  }
+  api("/documents/" + encodeURIComponent(name), { method: "DELETE" })
+    .then(() => { state.unchecked.delete(name); setStatus("Removed " + name + "."); return loadDocs(); })
+    .catch((e) => setStatus(e.message, true));
+}
+
+async function uploadFiles(files) {
+  if (state.busy) return;
+  state.busy = true;
+  updateAsk();
+  for (const file of files) {
+    setStatus("Uploading " + file.name + "… large files can take a minute.");
+    const form = new FormData();
+    form.append("file", file);
+    try {
+      const out = await api("/upload", { method: "POST", body: form });
+      state.unchecked.delete(out.document);
+      setStatus("Uploaded " + out.document + ".");
+    } catch (e) {
+      setStatus(file.name + ": " + e.message, true);
+      break;
+    }
+  }
+  state.busy = false;
+  $("file").value = "";
+  await loadDocs();
+}
+
+$("pick").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (e) => uploadFiles([...e.target.files]));
+["dragenter", "dragover"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => $("drop").addEventListener(t, (e) => { e.preventDefault(); $("drop").classList.remove("over"); }));
+$("drop").addEventListener("drop", (e) => uploadFiles([...e.dataTransfer.files]));
+
+$("restore").addEventListener("click", async () => {
+  if (state.busy) return;
+  state.busy = true;
+  updateAsk();
+  setStatus("Loading the sample documents…");
+  try {
+    await api("/documents/restore-samples", { method: "POST" });
+    setStatus("Sample documents restored.");
+  } catch (e) {
+    setStatus(e.message, true);
+  }
+  state.busy = false;
+  await loadDocs();
+});
+
+/* ---------- asking ---------- */
+
+function chosenDocs() {
+  return state.docs.filter((d) => !state.unchecked.has(d.name)).map((d) => d.name);
+}
+
+function updateAsk() {
+  const noDocs = chosenDocs().length === 0;
+  $("ask").disabled = state.busy || noDocs;
+  $("restore").disabled = state.busy;
+  $("pick").disabled = state.busy;
+  $("ask-note").textContent = noDocs ? "Check at least one document to ask." : "";
+}
+
+function placeLabel(c) {
+  if (c.page !== null && c.page !== undefined) return "page " + c.page;
+  if (c.row !== null && c.row !== undefined) return "row " + c.row;
+  return "whole table";
+}
+
+function makeBlock(question) {
+  const block = document.createElement("div");
+  block.className = "qa wait";
+  const q = document.createElement("div");
+  q.className = "q";
+  const text = document.createElement("span");
+  text.textContent = question;
+  const secs = document.createElement("span");
+  secs.className = "secs";
+  q.append(text, secs);
+  const a = document.createElement("p");
+  a.className = "a";
+  a.textContent = "Searching your documents…";
+  block.append(q, a);
+  return { block, secs, a };
+}
+
+function showAnswer(parts, result, seconds, idPrefix) {
+  const { block, secs, a } = parts;
+  block.classList.remove("wait");
+  secs.textContent = seconds.toFixed(1) + " s";
+  a.textContent = "";
+
+  if (result.error) {
+    block.classList.add("bad");
+    a.textContent = result.error;
+    return;
+  }
+  if (!result.answerable) {
+    block.classList.add("none");
+    a.textContent = result.answer;
+    return;
+  }
+
+  // the answer keeps Claude's [n] markers; show them as pads numbered in order of appearance
+  const position = new Map(result.citations.map((c, i) => [c.ref, i + 1]));
+  result.answer.split(/(\[\d+\])/).forEach((piece) => {
+    const m = /^\[(\d+)\]$/.exec(piece);
+    if (!m) { a.append(document.createTextNode(piece)); return; }
+    const n = position.get(Number(m[1]));
+    if (!n) return;                                     // a marker with no matching source: leave it out
+    const pad = document.createElement("button");
+    pad.type = "button";
+    pad.className = "pad";
+    pad.textContent = n;
+    pad.setAttribute("aria-label", "Show source " + n);
+    pad.addEventListener("click", () => {
+      const target = document.getElementById(idPrefix + "-" + n);
+      if (!target) return;
+      target.open = true;
+      target.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      target.classList.add("flash");
+      setTimeout(() => target.classList.remove("flash"), 1200);
+    });
+    a.append(pad);
+  });
+
+  if (result.citations.length) {
+    const sources = document.createElement("div");
+    sources.className = "sources";
+    result.citations.forEach((c, i) => {
+      const det = document.createElement("details");
+      det.className = "src";
+      det.id = idPrefix + "-" + (i + 1);
+      const sum = document.createElement("summary");
+      const pad = document.createElement("span");
+      pad.className = "pad";
+      pad.textContent = i + 1;
+      const where = document.createElement("span");
+      where.className = "where";
+      where.textContent = c.document;
+      const place = document.createElement("span");
+      place.className = "place";
+      place.textContent = placeLabel(c);
+      sum.append(pad, where, place);
+      const pre = document.createElement("pre");
+      pre.textContent = c.text || "";
+      det.append(sum, pre);
+      sources.append(det);
+    });
+    block.append(sources);
+  }
+}
+
+async function ask() {
+  const questions = $("questions").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (questions.length === 0) { $("ask-note").textContent = "Type a question first."; return; }
+  if (questions.length > 20) { $("ask-note").textContent = "Up to 20 questions at a time."; return; }
+  if (questions.some((q) => q.length > 500)) { $("ask-note").textContent = "Each question can have up to 500 characters."; return; }
+  $("ask-note").textContent = "";
+
+  const batch = document.createElement("div");
+  batch.className = "batch";
+  const parts = questions.map(makeBlock);
+  parts.forEach((p) => batch.append(p.block));
+  $("results").prepend(batch);
+  const id = "b" + (++state.batches);
+
+  state.busy = true;
+  updateAsk();
+  const started = performance.now();
+  try {
+    const out = await api("/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ questions, documents: chosenDocs() }),
+    });
+    const seconds = (performance.now() - started) / 1000;
+    out.results.forEach((r, i) => showAnswer(parts[i], r, seconds, id + "-" + i));
+  } catch (e) {
+    const seconds = (performance.now() - started) / 1000;
+    parts.forEach((p) => showAnswer(p, { error: e.message, answerable: false, citations: [] }, seconds, id));
+  }
+  state.busy = false;
+  updateAsk();
+}
+
+$("form").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
+$("questions").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!$("ask").disabled) ask(); }
+});
+document.querySelectorAll("#try button").forEach((b) =>
+  b.addEventListener("click", () => { $("questions").value = b.textContent; $("questions").focus(); }));
+
+loadDocs();
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "q1",
+    "question": "What is the operating temperature range of the Arduino Mega 2560?",
+    "answerable": true,
+    "must_contain": ["-40", "85"],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [6]}
+  },
+  {
+    "id": "q2",
+    "question": "Which power rails does the Arduino Mega 2560 provide on its pin headers?",
+    "answerable": true,
+    "must_contain": [["3V3", "3.3 V", "3.3V"], ["5V", "5 V"]],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [11]}
+  },
+  {
+    "id": "q3",
+    "question": "How many PWM-capable pins does the Arduino Mega 2560 have?",
+    "answerable": true,
+    "must_contain": ["15"],
+    "expected_sources": {"document": "ArduinoMegaPinReference.csv"}
+  },
+  {
+    "id": "q4",
+    "question": "How many digital I/O pins does the Arduino Mega 2560 have?",
+    "answerable": true,
+    "must_contain": ["54"],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [1]}
+  },
+  {
+    "id": "q5",
+    "question": "How many analog input pins does the Arduino Mega 2560 have?",
+    "answerable": true,
+    "must_contain": ["16"],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [1]}
+  },
+  {
+    "id": "q6",
+    "question": "What microcontroller does the Arduino Mega 2560 use?",
+    "answerable": true,
+    "must_contain": ["ATmega2560"],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [1]}
+  },
+  {
+    "id": "q7",
+    "question": "How does pin 17 of the Arduino Mega compare to pin 17 of the Arduino Nano?",
+    "answerable": false,
+    "must_contain": [],
+    "expected_sources": {}
+  },
+  {
+    "id": "q8",
+    "extra": true,
+    "question": "What input voltage range is recommended on the VIN pin of the Arduino Mega 2560?",
+    "answerable": true,
+    "must_contain": [["7", "7.0"], ["12"]],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [6]}
+  },
+  {
+    "id": "q9",
+    "extra": true,
+    "question": "What clock frequency does the ATmega2560 on the Arduino Mega 2560 run at?",
+    "answerable": true,
+    "must_contain": ["16", "MHz"],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [1]}
+  },
+  {
+    "id": "q10",
+    "extra": true,
+    "question": "How many hardware serial ports (UARTs) does the Arduino Mega 2560 have?",
+    "answerable": true,
+    "must_contain": ["4"],
+    "expected_sources": {"document": "A000067-datasheet.pdf", "pages": [1]}
+  },
+  {
+    "id": "q11",
+    "extra": true,
+    "question": "What is the price of the Arduino Mega 2560?",
+    "answerable": false,
+    "must_contain": [],
+    "expected_sources": {}
+  }
+]

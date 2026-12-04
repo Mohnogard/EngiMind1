@@ -80,3 +80,64 @@ and any text over the limit is ignored.
 ## 2026-10-19 Fixed format of results and made it clear 
 **Decision:** Sources are numbered, and Claude cites by number. 
 **Why:** our code maps numbers back to document/page/row, so Claude can’t invent a citation.
+
+## 2026-10-21 Citations, abstraction, and test "ask-rag" added 
+**Decision:** Added citations and abstractions, and created a test ask function to evaluate system
+
+## 2026-10-24 - Answer check: numbers must stand alone
+**Context:** A plain substring check said "5" was found in "15 mA" and "85 °C". Found by the offline fake-answer tests.
+**Decision:** The grader matches a number only when it is not part of a longer number (regex with look-around).
+**Why:** A wrong answer must not pass because it happens to contain the right digits.
+
+## 2026-10-24 - Prompt: "list the items, then the total"
+**Context:** Q3 (count the PWM pins) failed in 14 of 14 runs across two prompt variants, one of which told the model to give the answer first. The model wrote the total before counting and got it wrong.
+**Decision:** The prompt says: when counting, first list the items, then state the total (prompt fingerprint 4379ffe6). Q3 then passed 10 of 10 runs.
+**Why:** The model works left to right, so it needs to see the items before it writes the number.
+**Trade-off:** Vague rules like "no conclusions of your own" made it refuse legitimate counting, so the rules are written as precise, testable sentences.
+
+## 2026-10-24 - Compare against a "whole document in the prompt" baseline
+**Decision:** `llm.py` pastes both sample documents into every prompt. The evaluation can run it with `--system baseline`.
+**Result:** Same accuracy as RAG (18/21 each) at about 5.8x the input tokens and with no citations. See evaluation.md.
+**Why:** It shows what RAG actually buys: citations, lower cost, and documents too big for one prompt.
+
+## 2026-12-04 - Question 2 reworded
+**Context:** Q2 failed in every run, for RAG and for the baseline that sees the whole datasheet. The datasheet never says "output voltage". Page 11 only lists "+3V3 Power Rail" and "+5V Power Rail", so abstaining was a fair reading.
+**Decision:** The question is now "Which power rails does the Arduino Mega 2560 provide on its pin headers?" (same page 11). The old results files stay in `eval/results/` as evidence.
+**Why:** A test question must be answerable from the document, otherwise it measures the question, not the system.
+**Trade-off:** The first chunk of page 11 mixes the power pins with the analog pins, so retrieval may still rank it low.
+**Result (same day):** It does. `python -m app.retrieval` reports a MISS (page 11 is not in the top 8) and the question still fails 0 of 3. Kept as a documented limitation. The planned fix is hybrid (keyword plus meaning) search.
+
+## 2026-12-04 - Grader improvements
+**Decision:** (1) Citation markers like `[5]` are removed before checking the answer, so a marker can never count as the number 5. (2) A required fact may be a list of alternative spellings, for example `["3V3", "3.3 V"]`.
+**Why:** The first closes a loophole. The second avoids marking a correct answer wrong just because it wrote "3.3 V" instead of "+3V3".
+
+## 2026-12-04 - Four extra questions (q8-q11), reported separately
+**Decision:** Added questions about the VIN range, the clock frequency, the number of UARTs, and one unanswerable one (price). They are marked `"extra": true`, and `run_eval` prints the q1-q7 score on its own line.
+**Why:** The spec's success rule (6 of 7) stays comparable with the old runs, while the extra questions test more of the pipeline.
+
+## 2026-12-04 - Chunk cleaning no longer hard-codes one datasheet
+**Context:** The old code dropped every line containing "Arduino® Mega 2560 Rev3" (70 lines, including the first sentence of page 1) and every line containing something like "1907/2006" (a regulation number inside a normal sentence).
+**Decision:** A page footer must START the line ("11 / 34 ..." or "Page 3 of 10"). Running headers are found by repetition: an identical line on at least half of the pages (and at least 4) is dropped. Chinese pages are skipped only when most of the document is not Chinese.
+**Why:** The project now accepts any uploaded PDF, so the rules cannot depend on one product name.
+**Trade-off:** Chunks changed slightly, so the sample documents must be re-ingested (`python -m app.ingest`) and the evaluation re-run.
+
+## 2026-12-04 - A web page on top of the same API
+**Decision:** One HTML file (`backend/app/static/index.html`), served by FastAPI at `/`. No build step, no framework, no new libraries.
+**Why:** The goal is "upload your own documents and ask questions". A single file is easy to read and to change. All text from documents and answers is inserted with `textContent`, never `innerHTML`, so an uploaded file cannot inject script into the page.
+
+## 2026-12-04 - Document library endpoints and a document filter
+**Decision:** `GET /documents`, `DELETE /documents/{name}`, `POST /documents/restore-samples`, and an optional `documents` list in `/ask` that limits the search to those documents.
+**Why:** Users can replace the sample documents with their own, remove them, and leave a document out of a question.
+
+## 2026-12-04 - Citations carry their number and their passage
+**Decision:** Each citation has `ref` (the [n] number in the answer) and `text` (the passage). The page shows the markers as numbered pads, in order of appearance, and the passage when clicked.
+**Why:** The user can check an answer against the source in one click. This is the point of the project.
+
+## 2026-12-04 - Server start-up creates what it needs
+**Decision:** On start, the app creates the pgvector extension and the table if missing, and loads the sample documents when the library is empty. The database connections are closed when the server stops (`engine.dispose()` inside the lifespan, once).
+**Why:** A new machine needs only `docker compose up -d` and `uvicorn`. Closing connections belongs to the end of the server's life, not to a single request.
+
+## 2026-12-04 - Upload is stricter, and one failing question no longer fails the request
+**Decision:** Uploads are limited to 10 MB, PDFs must start with `%PDF-`, unreadable or text-less files return a clear 422 message, and the embedding runs in a helper thread so the server stays responsive. If one question fails (for example the Claude API is down), that result carries an `error` and the others still return.
+**Why:** It keeps the "one failing question must not fail the whole request" promise from 2026-09-29.
+**Trade-off:** No login yet. Run it locally, or put it behind a password before putting it on the internet.
